@@ -1,36 +1,42 @@
 @echo off
 echo ==================================================
-echo   Установка ИИ-агента...
+echo   Installing AI Agent...
 echo ==================================================
 
-:: Проверка наличия Python
-python --version >nul 2>&1
-if %errorlevel% neq 0 (
-    echo [ОШИБКА] Python не найден! Установите его с сайта python.org
-    pause
-    exit /b
+:: Try 'py' launcher first, then 'python'
+where py >nul 2>&1
+if %errorlevel% equ 0 (
+    set PYTHON_CMD=py
+) else (
+    where python >nul 2>&1
+    if %errorlevel% equ 0 (
+        set PYTHON_CMD=python
+    ) else (
+        echo [ERROR] Python not found! Please install it from python.org
+        pause
+        exit /b
+    )
 )
 
-:: Создание виртуального окружения
+echo [INFO] Using %PYTHON_CMD%...
+
+:: Create venv
 if not exist venv (
-    echo [INFO] Создание виртуального окружения...
-    python -m venv venv
+    echo [INFO] Creating virtual environment...
+    %PYTHON_CMD% -m venv venv
 )
 
-:: Активация и установка библиотек
-echo [INFO] Установка зависимостей...
+:: Install deps
+echo [INFO] Installing dependencies...
 call venv\Scripts\activate.bat
-pip install --upgrade pip
-pip install -r requirements.txt
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 
 echo.
 echo ==================================================
-echo   Установка завершена успешно!
+echo   Installation complete!
 echo ==================================================
 echo.
-echo Теперь создайте файл .env с вашими ключами:
-echo OPENAI_API_KEY=ваш_ключ
-echo TELEGRAM_TOKEN=токен_бота (если нужно)
-echo.
-echo Для запуска бота используйте start_bot.bat
+echo 1. Create a file named .env with your keys
+echo 2. Run start_bot.bat to start the agent
 pause
